@@ -1,0 +1,27 @@
+name: Verify counterexample
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install independent-check dependency
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run exact rational-interval verifier
+        run: python -I verify_letter_frequency_counterexample.py
+      - name: Run optimized exact rational-interval verifier
+        run: python -OO -I verify_letter_frequency_counterexample.py
+      - name: Run independent KMP, Parry, and integer-DP check
+        run: python crosscheck_letter_frequency.py
